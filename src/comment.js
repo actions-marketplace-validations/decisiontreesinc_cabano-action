@@ -45,9 +45,18 @@ function statusBadge(status) {
   }
 }
 
+function escapeAttr(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 export function renderPreviewComment({
   previewId,
   shareUrl,
+  screenshotUrl = '',
   status,
   openComments = 0,
   error = '',
@@ -68,7 +77,16 @@ export function renderPreviewComment({
     }
   } else if (shareUrl) {
     lines.push(`**[Open Live iPhone Preview →](${shareUrl})**`, '');
-    lines.push('Tap through this build directly in your browser — no Mac, Xcode, or TestFlight needed. Click **Comment** on the preview to pin feedback directly onto the screen.', '');
+    if (screenshotUrl) {
+      lines.push(
+        `<a href="${escapeAttr(shareUrl)}"><img src="${escapeAttr(screenshotUrl)}" alt="Open Live iPhone Preview" width="240" /></a>`,
+        '',
+        'Click the preview above to tap through this build in your browser — no Mac, Xcode, or TestFlight needed. Click **Comment** on the preview to pin feedback directly onto the screen.',
+        '',
+      );
+    } else {
+      lines.push('Tap through this build directly in your browser — no Mac, Xcode, or TestFlight needed. Click **Comment** on the preview to pin feedback directly onto the screen.', '');
+    }
   }
 
   lines.push('| Detail | Value |', '| --- | --- |');

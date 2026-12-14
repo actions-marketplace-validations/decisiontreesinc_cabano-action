@@ -103,6 +103,7 @@ export async function runAction({
   const explicitName = getInput('name', env);
   const wait = getBoolInput('wait', true, env);
   const shouldComment = getBoolInput('comment', true, env);
+  const includeScreenshot = getBoolInput('screenshot', true, env);
   const githubToken = getInput('github-token', env) || (env.GITHUB_TOKEN || '').trim();
   const cabanoVersion = getInput('cabano-version', env) || 'latest';
   const apiUrl = getInput('api-url', env) || (env.CABANO_API_URL || '').trim();
@@ -163,18 +164,21 @@ export async function runAction({
 
   const finalPreviewId = data.id || previewId || '';
   const shareUrl = data.share_url || '';
+  const screenshotUrl = data.screenshot_url || '';
   const status = data.status || (result.code === 0 ? 'running' : 'failed');
   const openComments = typeof data.open_comments === 'number' ? data.open_comments : 0;
   const errorMessage = data.error || '';
 
   setOutput('preview-id', finalPreviewId, env);
   setOutput('share-url', shareUrl, env);
+  setOutput('screenshot-url', screenshotUrl, env);
   setOutput('status', status, env);
   setOutput('open-comments', openComments, env);
 
   const markdown = renderPreviewComment({
     previewId: finalPreviewId,
     shareUrl,
+    screenshotUrl: includeScreenshot ? screenshotUrl : '',
     status,
     openComments,
     error: errorMessage,

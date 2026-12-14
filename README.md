@@ -99,6 +99,7 @@ Works on `ubuntu-latest` out of the box — Cabano installs your JS dependencies
 | `name` | `PR #<n> — <branch>` | Display name shown on the Cabano preview page. |
 | `wait` | `true` | Wait for the build and simulator before finishing (`false` passes `--no-wait`). |
 | `comment` | `true` | Post/update a sticky PR comment (requires `pull-requests: write`). |
+| `screenshot` | `true` | Embed a clickable screenshot of the running simulator inside the PR comment. |
 | `github-token` | `${{ github.token }}` | GitHub token for posting PR comments. |
 | `cabano-version` | `latest` | Pin a specific `cabano` npm CLI version (e.g. `0.1.4`). |
 
@@ -108,6 +109,7 @@ Works on `ubuntu-latest` out of the box — Cabano installs your JS dependencies
 | --- | --- |
 | `preview-id` | Cabano preview ID (`prv_...`). |
 | `share-url` | Public live iPhone simulator URL (`https://cabano.app/s/...`). |
+| `screenshot-url` | Public PNG screenshot URL of the running simulator build (when captured). |
 | `status` | Final preview status (`running`, `queued`, `sleeping`, `build_failed`, `failed`). |
 | `open-comments` | Number of open reviewer comments on this preview. |
 
