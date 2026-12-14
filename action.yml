@@ -1,5 +1,5 @@
 name: iOS Simulator PR Preview (Cabano)
-description: Live, tappable iOS Simulator preview link on every PR (SwiftUI, Expo, React Native) — runs on ubuntu-latest.
+description: Live, tappable iOS Simulator preview link on every PR (SwiftUI, Expo, React Native) — runs on ubuntu-latest, no Mac or TestFlight.
 author: Cabano
 branding:
   icon: smartphone
@@ -42,6 +42,10 @@ inputs:
     description: 'Post or update a sticky PR comment with the live iPhone preview link ("true" or "false"). Requires pull-requests: write permission.'
     required: false
     default: "true"
+  screenshot:
+    description: 'Embed a clickable screenshot of the running simulator in the PR comment when available ("true" or "false").'
+    required: false
+    default: "true"
   github-token:
     description: GitHub token used to post or update the sticky pull request comment.
     required: false
@@ -59,6 +63,8 @@ outputs:
     description: Cabano preview ID (prv_...).
   share-url:
     description: Public live iPhone simulator URL (https://cabano.app/s/...).
+  screenshot-url:
+    description: Public PNG screenshot URL of the running simulator build (when captured).
   status:
     description: Final preview status (running, queued, sleeping, build_failed, failed).
   open-comments:

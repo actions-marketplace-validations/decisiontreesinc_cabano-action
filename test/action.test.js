@@ -34,6 +34,21 @@ describe('comment helpers', () => {
     assert.ok(body.includes('https://cabano.app/s/k8m2x9p4'));
     assert.ok(body.includes('`abcdef1` (`feat/checkout`)'));
     assert.ok(body.includes('npx -y cabano feedback prv_9f8e7d6c'));
+    assert.ok(!body.includes('<img '));
+  });
+
+  it('embeds clickable simulator screenshot when screenshotUrl is provided', () => {
+    const body = renderPreviewComment({
+      previewId: 'prv_9f8e7d6c',
+      shareUrl: 'https://cabano.app/s/k8m2x9p4',
+      screenshotUrl: 'https://cabano.app/api/cloud/public/k8m2x9p4/screenshot.png?v=abc123',
+      status: 'running',
+    });
+    assert.ok(
+      body.includes(
+        '<a href="https://cabano.app/s/k8m2x9p4"><img src="https://cabano.app/api/cloud/public/k8m2x9p4/screenshot.png?v=abc123" alt="Open Live iPhone Preview" width="240" /></a>',
+      ),
+    );
   });
 
   it('finds the most recent Cabano sticky comment in a PR thread', () => {
@@ -133,6 +148,7 @@ describe('runAction end-to-end', () => {
           id: 'prv_first123',
           status: 'running',
           share_url: 'https://cabano.app/s/live123',
+          screenshot_url: 'https://cabano.app/api/cloud/public/live123/screenshot.png?v=v1',
           open_comments: 0,
         }),
         stderr: '',
@@ -162,10 +178,12 @@ describe('runAction end-to-end', () => {
     assert.equal(requests.length, 2);
     assert.equal(requests[1].method, 'POST');
     assert.ok(requests[1].body.body.includes('<!-- cabano-preview:prv_first123 -->'));
+    assert.ok(requests[1].body.body.includes('<img src="https://cabano.app/api/cloud/public/live123/screenshot.png?v=v1"'));
 
     const outputs = readFileSync(outputPath, 'utf8');
     assert.ok(outputs.includes('prv_first123'));
     assert.ok(outputs.includes('https://cabano.app/s/live123'));
+    assert.ok(outputs.includes('https://cabano.app/api/cloud/public/live123/screenshot.png?v=v1'));
 
     const summary = readFileSync(summaryPath, 'utf8');
     assert.ok(summary.includes('Open Live iPhone Preview'));
@@ -274,6 +292,49 @@ describe('runAction end-to-end', () => {
     assert.equal(requests[1].method, 'PATCH');
     assert.ok(requests[1].body.body.includes('Sources/App.swift:10'));
     assert.ok(stdout.text().includes('::error::Sources/App.swift:10'));
+  });
+
+  it('omits inline screenshot in PR comment when screenshot input is false', async () => {
+    const dir = makeTempDir();
+    dirs.push(dir);
+    const eventPath = join(dir, 'event.json');
+    writeFileSync(eventPath, JSON.stringify({
+      pull_request: { number: 19, head: { sha: '1122334455', ref: 'feat/no-shot' } },
+    }));
+
+    const requests = [];
+    const fetchImpl = async (url, init) => {
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null });
+      if (init.method === 'GET') return new Response(JSON.stringify([]), { status: 200 });
+      return new Response(JSON.stringify({ id: 902 }), { status: 201 });
+    };
+
+    const execImpl = async () => ({
+      code: 0,
+      stdout: JSON.stringify({
+        id: 'prv_noshot',
+        status: 'running',
+        share_url: 'https://cabano.app/s/noshot',
+        screenshot_url: 'https://cabano.app/api/cloud/public/noshot/screenshot.png?v=1',
+      }),
+      stderr: '',
+    });
+
+    const res = await runAction({
+      env: {
+        CABANO_API_KEY: 'cab_env_key',
+        INPUT_SCREENSHOT: 'false',
+        GITHUB_TOKEN: 'ghs_token',
+        GITHUB_REPOSITORY: 'acme/ios-app',
+        GITHUB_EVENT_PATH: eventPath,
+      },
+      execImpl,
+      fetchImpl,
+      stdout: makeStdout(),
+    });
+
+    assert.equal(res.ok, true);
+    assert.ok(!requests[1].body.body.includes('<img '));
   });
 
   it('fails clearly when api-key is missing', async () => {
